@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logout - Carbon Credits Management</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #d8f3dc, #95d5b2);
+      color: #1b4332;
+    }
+    .logout-box {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    h1 {
+      margin-bottom: 10px;
+      color: #2d6a4f;
+    }
+    p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #344e41;
+    }
+    .btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #2d6a4f;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn:hover {
+      background: #1b4332;
+    }
+  </style>
+</head>
+<body>
+  <div class="logout-box">
+    <h1>✅ You are Logged Out</h1>
+    <p>Thank you for using Carbon Credits Management System.</p>
+    <p>🌱 Together we build a greener future.</p>
+    <p>Redirecting to login page in <span id="timer">5</span> seconds...</p>
+    <button class="btn" onclick="goLogin()">Back to Login</button>
+  </div>
+
+  <script src="/static/api.js"></script>
+  <script>
+    let time = 3;
+    const timer = document.getElementById("timer");
+    const countdown = setInterval(() => {
+      time--;
+      timer.innerText = time;
+      if (time === 0) {
+        clearInterval(countdown);
+        goLogin();
+      }
+    }, 1000);
+
+    function goLogin() {
+      // Clear token if exists
+      if (typeof removeToken === 'function') {
+        removeToken();
+      } else if (localStorage.getItem('token')) {
+        localStorage.removeItem('token');
+      }
+      window.location.href = "/login";
+    }
+  </script>
+</body>
+</html

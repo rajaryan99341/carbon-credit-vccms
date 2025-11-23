@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carbon Credits Dashboard</title>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --green:#065f46;
+      --teal:#0ea5a4;
+      --muted:#6b7280;
+      --bg:#f4f7f8;
+      --card-bg:#ffffff;
+      --danger:#b91c1c;
+      --radius:10px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;
+      background:var(--bg);color:#0f172a;
+    }
+
+    /* Header / Nav */
+    header{
+      background:var(--green);color:white;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;
+    }
+    header .brand{font-weight:800;font-size:20px}
+    nav a{color:white;text-decoration:none;margin-left:18px;font-weight:600;opacity:0.95}
+    nav a:hover{opacity:1}
+
+    /* Layout */
+    .wrap{max-width:1200px;margin:22px auto;padding:0 16px;}
+    .card{background:var(--card-bg);border-radius:var(--radius);box-shadow:0 6px 18px rgba(2,6,23,0.06);padding:18px}
+    .row{display:flex;gap:18px;align-items:stretch}
+    .col-3{flex:1}
+    .col-2{flex:2}
+    .col-4{flex:1.2}
+
+    /* Welcome / actions */
+    .welcome{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .actions{display:flex;gap:10px}
+    .btn{background:var(--green);color:white;padding:10px 14px;border-radius:8px;border:none;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid #e6eef0;color:var(--green);font-weight:700}
+    .btn:active{transform:translateY(1px)}
+
+    /* Summary cards */
+    .summary{display:flex;gap:14px;margin-top:16px}
+    .summary .card{flex:1;padding:18px;text-align:left}
+    .summary h3{margin:0;color:var(--muted);font-size:14px}
+    .summary p{margin:10px 0 0;font-size:28px;font-weight:800;color:var(--green)}
+
+    /* Chart card */
+    .chart-card{margin-top:16px;padding:12px}
+    canvas{max-width:100%}
+
+    /* Projects table */
+    .table-wrap{margin-top:18px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #eef2f5}
+    th{background:#f8fafb;font-weight:700}
+    .status{padding:6px 10px;border-radius:8px;font-weight:700;font-size:13px}
+    .status.approved{background:rgba(10,123,97,0.1);color:var(--green)}
+    .status.pending{background:rgba(245,158,11,0.08);color:#b45309}
+    .status.rejected{background:rgba(185,28,28,0.08);color:var(--danger)}
+
+    /* AI assistant */
+    .ai-assistant {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 320px;
+      max-width: calc(100% - 40px);
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 8px 28px rgba(2,6,23,0.15);
+      overflow: hidden;
+      display:flex;
+      flex-direction:column;
+      z-index: 9999;
+    }
+    .ai-header{
+      background:linear-gradient(90deg,var(--green),var(--teal));
+      color:white;padding:12px;font-weight:800;display:flex;align-items:center;justify-content:space-between;
+    }
+    .ai-body{padding:10px;max-height:260px;overflow:auto;font-size:14px}
+    .ai-msg{margin-bottom:8px;border-radius:8px;padding:8px}
+    .ai-msg.user{background:#eef2f5;text-align:right}
+    .ai-msg.ai{background:#f1f6f4}
+    .ai-input{display:flex;border-top:1px solid #eef2f5}
+    .ai-input input{flex:1;border:0;padding:10px;font-size:14px}
+    .ai-input button{background:var(--green);border:0;color:white;padding:10px 14px;cursor:pointer}
+
+    /* Insights / quick AI cards */
+    .insights{display:flex;gap:12px;margin-top:16px}
+    .insights .card{flex:1;padding:14px}
+    .insights h4{margin:0;color:var(--muted)}
+
+    /* Utility */
+    .flex-between{display:flex;justify-content:space-between;align-items:center}
+    .small{font-size:13px;color:var(--muted)}
+    .search-box{display:flex;gap:8px;align-items:center}
+    input.search{padding:8px 10px;border-radius:8px;border:1px solid #e6eef0}
+    @media (max-width:980px){
+      .row{flex-direction:column}
+      .summary{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Carbon Credits Dashboard</div>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/projects">Projects</a>
+      <a href="/reports">Reports</a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </header>
+
+  <div class="wrap">
+
+    <!-- Welcome + actions -->
+    <div class="card welcome">
+      <div>
+        <div style="font-weight:800;font-size:18px">C - credits</div>
+        <div class="small">Here's a snapshot of your carbon credits and activities.</div>
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="addProject()">+ Add New Project</button>
+        <button class="btn" onclick="buyCredits()">Buy Credits</button>
+        <button class="btn" onclick="printReport()">🖨️ Print Report</button>
+      </div>
+    </div>
+
+    <!-- Summary cards -->
+    <div class="summary">
+      <div class="card">
+        <h3>Available Credits</h3>
+        <p id="availableCredits">1200</p>
+        <div class="small">Credits you can allocate right now</div>
+      </div>
+      <div class="card">
+        <h3>Used / Expired</h3>
+        <p id="usedCredits" style="color:var(--danger)">300</p>
+        <div class="small">Total consumed or expired</div>
+      </div>
+      <div class="card">
+        <h3>Projects Submitted</h3>
+        <p id="projectsCount" style="color:var(--green)">5</p>
+        <div class="small">Projects under verification or approved</div>
+      </div>
+      <div class="card">
+        <h3>Carbon Saved (tons CO₂)</h3>
+        <p id="carbonSaved" style="color:#0a7b61">150</p>
+        <div class="small">Estimated CO₂ reduced</div>
+      </div>
+    </div>
+
+    <!-- Insights & Chart -->
+    <div class="row" style="margin-top:18px">
+      <div class="col-2 card chart-card">
+        <div class="flex-between">
+          <h3 style="margin:0">Credit Usage (Last 6 months)</h3>
+          <div class="small">Updated: <span id="lastUpdated">just now</span></div>
+        </div>
+        <canvas id="usageChart" style="margin-top:12px;height:260px"></canvas>
+      </div>
+
+      <div class="col-3">
+        <div class="card insights">
+          <div>
+            <h4>AI Prediction</h4>
+            <div id="aiPrediction" style="margin-top:8px;font-weight:800;font-size:20px;color:var(--green)">Need ~ 230 credits next month</div>
+            <div class="small" style="margin-top:6px">Based on last 6 months usage</div>
+          </div>
+          <div>
+            <h4 style="margin-top:8px">AI Recommendation</h4>
+            <div id="aiSuggestion" style="margin-top:8px">Buy 250 credits now for a 10% buffer.</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="flex-between">
+            <div>
+              <h4 style="margin:0">Recent Actions</h4>
+              <div class="small">Latest activities on your account</div>
+            </div>
+            <div class="small">Show: <strong>All</strong></div>
+          </div>
+          <ul id="recentActions" style="margin-top:12px;padding-left:18px;color:var(--muted)">
+            <li>Project "<strong>Solar Farm A</strong>" approved</li>
+            <li>Bought 200 credits</li>
+            <li>Report generated: July 2025</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Projects table + controls -->
+    <div class="card table-wrap">
+      <div class="flex-between" style="margin-bottom:12px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="font-weight:800">Projects</div>
+          <div class="small">Manage your submission & approvals</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="search-box">
+            <input class="search" id="projectSearch" placeholder="Search project..." oninput="renderProjects()" />
+            <select id="statusFilter" onchange="renderProjects()">
+              <option value="">All status</option>
+              <option value="approved">Approved</option>
+              <option value="pending">Pending</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <button class="btn secondary" onclick="exportCSV()">Export CSV</button>
+        </div>
+      </div>
+
+      <table id="projectsTable">
+        <thead>
+          <tr><th>Project</th><th>Credits Used</th><th>Status</th><th>Submitted</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- AI Assistant (chat) -->
+  <div class="ai-assistant" id="aiAssistant">
+    <div class="ai-header">
+      <div>AI Assistant 🤖</div>
+      <div style="font-size:13px;opacity:0.9">Tips & Predictions</div>
+    </div>
+    <div class="ai-body" id="aiBody">
+      <div class="ai-msg ai"><strong>AI:</strong> Hello Raj! Ask me about credits, predictions, or get tips to reduce carbon footprint.</div>
+    </div>
+    <div class="ai-input">
+      <input id="aiInput" placeholder="e.g., How many credits needed next month?" onkeydown="if(event.key==='Enter') sendAI()" />
+      <button onclick="sendAI()">Send</button>
+    </div>
+  </div>
+
+  <script src="/static/api.js"></script>
+  <script>
+    /*********
+     * Backend API Integration
+     *********/
+    let projects = [];
+    let summary = {
+      available: 0,
+      used: 0,
+      projects: 0,
+      carbonSaved: 0
+    };
+    const usageLast6 = [150, 200, 120, 170, 190, 220]; // Apr..Sep
+    const labelsLast6 = ['Apr','May','Jun','Jul','Aug','Sep'];
+    let usageChart = null;
+
+    // Check authentication
+    if (!isAuthenticated()) {
+      window.location.href = '/login';
+    }
+
+    /*********
+     * Load data from backend
+     *********/
+    async function loadDashboardData() {
+      try {
+        // Load summary
+        const summaryData = await API.getDashboardSummary();
+        if (summaryData.success) {
+          summary = summaryData.summary;
+          document.getElementById('availableCredits').textContent = summary.available_credits || 0;
+          document.getElementById('usedCredits').textContent = summary.used_credits || 0;
+          document.getElementById('projectsCount').textContent = summary.projects_count || 0;
+          document.getElementById('carbonSaved').textContent = summary.carbon_saved || 0;
+        }
+
+        // Load projects
+        const projectsData = await API.getProjects();
+        if (projectsData.success) {
+          projects = projectsData.projects.map(p => ({
+            id: p.id,
+            name: p.name,
+            credits: p.credits_required || 0,
+            status: p.status,
+            date: p.created_at ? p.created_at.split('T')[0] : p.start_date
+          }));
+          renderProjects();
+        }
+
+        // Load AI prediction
+        try {
+          const aiData = await API.getAIPrediction();
+          if (aiData.success) {
+            document.getElementById('aiPrediction').textContent = `Need ~ ${Math.round(aiData.prediction)} credits next month`;
+            document.getElementById('aiSuggestion').textContent = aiData.recommendation || 'Buy credits for a 10% buffer.';
+          }
+        } catch (e) {
+          console.error('AI prediction error:', e);
+        }
+
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+      } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        alert('Error loading data. Please refresh the page.');
+      }
+    }
+
+    /*********
+     * Initialize Chart
+     *********/
+    function initChart() {
+      const ctx = document.getElementById('usageChart').getContext('2d');
+      usageChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labelsLast6,
+          datasets: [{
+            label: 'Credits Used',
+            data: usageLast6,
+            borderColor: '#065f46',
+            backgroundColor: 'rgba(6,95,70,0.15)',
+            fill: true,
+            tension: 0.3,
+            pointRadius:5
+          }]
+        },
+        options:{
+          plugins:{legend:{display:false}},
+          scales:{
+            y:{beginAtZero:true}
+          }
+        }
+      });
+    }
+
+    // Initialize on page load
+    initChart();
+    loadDashboardData();
+
+    /*********
+     * Projects table render
+     *********/
+    function renderProjects(){
+      const tbody = document.querySelector('#projectsTable tbody');
+      tbody.innerHTML = '';
+      const q = (document.getElementById('projectSearch').value || '').toLowerCase();
+      const filter = document.getElementById('statusFilter').value;
+
+      projects
+        .filter(p => (p.name.toLowerCase().includes(q) || !q))
+        .filter(p => (!filter || p.status === filter))
+        .forEach(p => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${p.name}</td>
+            <td>${p.credits}</td>
+            <td><span class="status ${p.status}">${capitalize(p.status)}</span></td>
+            <td>${p.date}</td>
+            <td>
+              <button class="btn secondary" onclick="viewProject(${p.id})">View</button>
+              <button class="btn secondary" onclick="deleteProject(${p.id})">Delete</button>
+            </td>`;
+          tbody.appendChild(tr);
+        });
+    }
+    renderProjects();
+
+    function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1) }
+
+    function viewProject(id){
+      const p = projects.find(x=>x.id===id);
+      alert(Project: ${p.name}\nCredits: ${p.credits}\nStatus: ${p.status}\nDate: ${p.date});
+    }
+    async function deleteProject(id){
+      if(!confirm('Delete this project?')) return;
+      try {
+        await API.deleteProject(id);
+        projects = projects.filter(p => p.id !== id);
+        renderProjects();
+        summary.projects = projects.length;
+        document.getElementById('projectsCount').textContent = summary.projects;
+        await loadDashboardData(); // Refresh summary
+      } catch (error) {
+        alert('Error deleting project: ' + error.message);
+      }
+    }
+
+    /*********
+     * Export CSV
+     *********/
+    function exportCSV(){
+      const rows = [['Project','Credits','Status','Submitted']];
+      projects.forEach(p=>rows.push([p.name,p.credits,p.status,p.date]));
+      const csv = rows.map(r=>r.map(c=>"${String(c).replace(/"/g,'""')}").join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'projects.csv'; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /*********
+     * Quick actions
+     *********/
+    async function addProject(){
+      const name = prompt('Project name');
+      if(!name) return;
+      const credits = Number(prompt('Credits to allocate (number)',50)) || 0;
+      const organization = prompt('Organization (optional)', '') || '';
+      const location = prompt('Location (optional)', '') || '';
+      
+      try {
+        const newProject = await API.createProject({
+          name,
+          credits_required: credits,
+          organization,
+          location,
+          start_date: new Date().toISOString().split('T')[0],
+          end_date: new Date(Date.now() + 365*24*60*60*1000).toISOString().split('T')[0]
+        });
+        
+        if (newProject.success) {
+          projects.unshift({
+            id: newProject.project.id,
+            name: newProject.project.name,
+            credits: newProject.project.credits_required,
+            status: newProject.project.status,
+            date: newProject.project.created_at ? newProject.project.created_at.split('T')[0] : new Date().toISOString().split('T')[0]
+          });
+          renderProjects();
+          await loadDashboardData(); // Refresh summary
+          alert('Project added — status: pending');
+        }
+      } catch (error) {
+        alert('Error adding project: ' + error.message);
+      }
+    }
+    function buyCredits(){
+      const qty = Number(prompt('How many credits to buy?',100));
+      if(!qty || qty<=0) return;
+      summary.available += qty;
+      document.getElementById('availableCredits').textContent = summary.available;
+      document.getElementById('recentActions').insertAdjacentHTML('afterbegin', <li>Bought ${qty} credits</li>);
+      alert('Purchase successful (mock)');
+    }
+    function printReport(){
+      window.print();
+    }
+
+    /*********
+ * AI Assistant (enhanced)
+ *********/
+const aiBody = document.getElementById('aiBody');
+const aiInput = document.getElementById('aiInput');
+
+// Predefined AI knowledge / responses
+const aiKnowledge = {
+  greeting: [
+    "Hello! How can I assist you with your carbon credits today?",
+    "Hi there! Need help with predictions or recommendations?"
+  ],
+  prediction: txt => {
+    const pred = predictNextMonth();
+    return Based on last 6 months usage, estimated credits needed next month ≈ ${pred} credits. Recommendation: buy ${Math.ceil(pred * 1.1)} credits (10% buffer).;
+  },
+  recommendation: [
+    "Prioritize project types: renewable energy > reforestation > efficiency upgrades.",
+    "Consider buying credits monthly to avoid large purchases."
+  ],
+  tips: [
+    "Improve energy efficiency in operations.",
+    "Switch to renewables.",
+    "Invest in verified offset projects.",
+    "Track monthly usage to avoid surprises."
+  ],
+  export: [
+    'You can export projects as CSV using the "Export CSV" button above.'
+  ],
+  fallback: [
+    'I can help with credits, predictions, recommendations, and reports. Try asking: "How many credits needed next month?" or "Recommend credits to buy."'
+  ]
+};
+
+// Handle AI response
+async function sendAI() {
+  const txt = (aiInput.value || '').trim();
+  if(!txt) return;
+  
+  appendUserMsg(txt);
+  aiInput.value = '';
+
+  try {
+    const response = await API.aiChat(txt);
+    if (response.success) {
+      appendAIMsg(response.response);
+    } else {
+      appendAIMsg('Sorry, I encountered an error. Please try again.');
+    }
+  } catch (error) {
+    // Fallback to local responses if API fails
+    const lower = txt.toLowerCase();
+    if(lower.includes('how many') && lower.includes('next')){
+      appendAIMsg(aiKnowledge.prediction(txt));
+    } 
+    else if(lower.includes('recommend') || lower.includes('reduce')){
+      appendAIMsg(aiKnowledge.recommendation.join(' '));
+    } 
+    else if(lower.includes('tips') || lower.includes('save')){
+      appendAIMsg(aiKnowledge.tips.join(' '));
+    } 
+    else if(lower.includes('export') || lower.includes('csv')){
+      appendAIMsg(aiKnowledge.export.join(' '));
+    } 
+    else if(lower.includes('hello') || lower.includes('hi')){
+      appendAIMsg(aiKnowledge.greeting[Math.floor(Math.random()*aiKnowledge.greeting.length)]);
+    }
+    else {
+      appendAIMsg(aiKnowledge.fallback[0]);
+    }
+  }
+  
+  aiBody.scrollTop = aiBody.scrollHeight;
+}
+
+// Append messages
+function appendUserMsg(txt){
+  const div = document.createElement('div');
+  div.className = 'ai-msg user';
+  div.innerHTML = <strong>You:</strong> ${escapeHtml(txt)};
+  aiBody.appendChild(div);
+  aiBody.scrollTop = aiBody.scrollHeight;
+}
+
+function appendAIMsg(txt){
+  const div = document.createElement('div');
+  div.className = 'ai-msg ai';
+  div.innerHTML = <strong>AI:</strong> ${escapeHtml(txt)};
+  aiBody.appendChild(div);
+  aiBody.scrollTop = aiBody.scrollHeight;
+}
+
+// Escape HTML
+function escapeHtml(s){ 
+  return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') 
+}
+
+// Predict next month usage
+function predictNextMonth(){
+  const arr = usageLast6;
+  const avg = arr.reduce((a,b)=>a+b,0)/arr.length;
+  const trend = (arr[arr.length-1] - arr[0]) / arr[0];
+  const pred = Math.round(avg * (1 + trend * 0.3));
+  
+  // Update AI insight boxes
+  document.getElementById('aiPrediction').textContent = Need ~ ${pred} credits next month;
+  document.getElementById('aiSuggestion').textContent = Recommendation: buy ${Math.ceil(pred * 1.1)} credits for a 10% buffer.;
+  return pred;
+}
+
+// Run once at load
+predictNextMonth();
+
+// Optional: Close AI assistant on double-click
+document.querySelector('.ai-header').addEventListener('dblclick', ()=> {
+  const el = document.getElementById('aiAssistant');
+  el.style.display = (el.style.display === 'none') ? 'flex' : 'none';
+});
+
+
+  </script>
+
+</body>
+</html>

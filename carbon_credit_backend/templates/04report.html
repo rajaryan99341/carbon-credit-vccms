@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - Carbon Credits Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f0fdf4; /* light green background */
+      color: #1b4332;
+    }
+    header {
+      background-color: #2d6a4f;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      background: #40916c;
+      display: flex;
+      justify-content: center;
+      padding: 10px;
+    }
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    .container {
+      padding: 20px;
+    }
+    .cards {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .card {
+      flex: 1;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    .charts, .ai-section, .table-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table, th, td {
+      border: 1px solid #74c69d;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #95d5b2;
+    }
+    button {
+      padding: 8px 15px;
+      margin-top: 10px;
+      background: #2d6a4f;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1b4332;
+    }
+    /* Initially hide AI Section */
+    .ai-section {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <h1>Carbon Credits Management - Reports</h1>
+  </header>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/projects">Projects</a>
+    <a onclick="showAI()">AI Assistant</a>
+    <a href="/reports">Reports</a>
+    <a href="/logout">Logout</a>
+  </nav>
+
+  <div class="container">
+    <!-- Summary Cards -->
+    <div class="cards">
+      <div class="card">
+        <h2>Total Credits Generated</h2>
+        <p>5000</p>
+      </div>
+      <div class="card">
+        <h2>Total Credits Used</h2>
+        <p>3200</p>
+      </div>
+      <div class="card">
+        <h2>Remaining Balance</h2>
+        <p>1800</p>
+      </div>
+      <div class="card">
+        <h2>CO₂ Reduced</h2>
+        <p>120 tons</p>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts">
+      <h2>Charts & Graphs</h2>
+      <p>[Bar Chart - Monthly Usage]</p>
+      <p>[Pie Chart - Approved vs Pending Projects]</p>
+      <p>[Line Chart - Trends]</p>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="table-section">
+      <h2>Detailed Reports</h2>
+      <table>
+        <tr>
+          <th>Project Name</th>
+          <th>Credits Used</th>
+          <th>Status</th>
+          <th>CO₂ Reduction</th>
+          <th>Date</th>
+        </tr>
+        <tr>
+          <td>Solar Energy Plant</td>
+          <td>200</td>
+          <td>Approved</td>
+          <td>20 tons</td>
+          <td>2025-07-01</td>
+        </tr>
+        <tr>
+          <td>Tree Plantation</td>
+          <td>150</td>
+          <td>Pending</td>
+          <td>15 tons</td>
+          <td>2025-08-10</td>
+        </tr>
+      </table>
+      <button>Export to PDF</button>
+      <button>Export to CSV</button>
+    </div>
+
+    <!-- AI Insights Section -->
+    <div class="ai-section" id="ai-section">
+      <h2>AI Insights</h2>
+      <p>⚡ Your credits usage is increasing by 15% monthly.</p>
+      <p>🌱 Tree Plantation Project can generate +200 credits next quarter.</p>
+      <button onclick="generateAIReport()">Generate AI Report</button>
+      <p id="ai-output"></p>
+    </div>
+  </div>
+
+  <script src="/static/api.js"></script>
+  <script>
+    // Check authentication
+    if (!isAuthenticated()) {
+      window.location.href = '/login';
+    }
+
+    let reportData = null;
+
+    // Load report data
+    async function loadReportData() {
+      try {
+        const projectsResponse = await API.getProjects();
+        const summaryResponse = await API.getDashboardSummary();
+        
+        if (projectsResponse.success && summaryResponse.success) {
+          reportData = {
+            projects: projectsResponse.projects,
+            summary: summaryResponse.summary
+          };
+          updateReportDisplay();
+        }
+      } catch (error) {
+        console.error('Error loading report data:', error);
+      }
+    }
+
+    function updateReportDisplay() {
+      if (!reportData) return;
+
+      // Update summary cards
+      const totalCredits = (reportData.summary.available_credits || 0) + (reportData.summary.used_credits || 0);
+      document.querySelector('.cards .card:nth-child(1) p').textContent = totalCredits;
+      document.querySelector('.cards .card:nth-child(2) p').textContent = reportData.summary.used_credits || 0;
+      document.querySelector('.cards .card:nth-child(3) p').textContent = reportData.summary.available_credits || 0;
+      document.querySelector('.cards .card:nth-child(4) p').textContent = (reportData.summary.carbon_saved || 0) + ' tons';
+      
+      // Update table
+      const table = document.querySelector('.table-section table');
+      // Clear existing rows (except header)
+      while (table.rows.length > 1) {
+        table.deleteRow(1);
+      }
+
+      reportData.projects.forEach(p => {
+        const row = table.insertRow(-1);
+        const co2Reduction = (p.credits_required || 0) * 0.1; // Rough estimate
+        row.innerHTML = `
+          <td>${p.name}</td>
+          <td>${p.credits_required || 0}</td>
+          <td>${p.status || 'pending'}</td>
+          <td>${co2Reduction.toFixed(1)} tons</td>
+          <td>${p.created_at ? p.created_at.split('T')[0] : ''}</td>
+        `;
+      });
+    }
+
+    function showAI() {
+      document.getElementById("ai-section").style.display = "block";
+      document.getElementById("ai-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function generateAIReport() {
+      try {
+        const response = await API.generateReport('summary');
+        if (response.success) {
+          document.getElementById("ai-output").innerText =
+            `AI Report: Total projects: ${response.report.total_projects}, Total credits: ${response.report.total_credits}. To meet your targets, allocate 40% credits to renewable energy projects and increase plantation drives by 10%.`;
+        }
+      } catch (error) {
+        document.getElementById("ai-output").innerText =
+          "AI Report: To meet your targets, allocate 40% credits to renewable energy projects and increase plantation drives by 10%.";
+      }
+    }
+
+    // Load data on page load
+    loadReportData();
+  </script>
+</body>
+</html>

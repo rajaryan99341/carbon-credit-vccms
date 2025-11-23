@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects - Carbon Credits Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f9f4;
+    }
+    header {
+      background: #1e8449;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 20px;
+    }
+    nav a {
+      color: white;
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    .container {
+      padding: 20px;
+    }
+    .cards {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .card {
+      flex: 1;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,128,0,0.1);
+      text-align: center;
+    }
+    .card h2 {
+      color: #27ae60;
+    }
+    .form-section, .ai-section, .table-section, .activity-section {
+      background: white;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,128,0,0.1);
+    }
+    .form-section input, .form-section select {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #b2d8b2;
+      border-radius: 4px;
+    }
+    .form-section button {
+      background: #2ecc71;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .form-section button:hover {
+      background: #1e8449;
+    }
+    .ai-section {
+      background: #eafaf1;
+      border-left: 5px solid #27ae60;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background: #27ae60;
+      color: white;
+    }
+    .activity-log {
+      list-style: none;
+      padding: 0;
+    }
+    .activity-log li {
+      margin: 8px 0;
+      padding: 8px;
+      background: #d5f5e3;
+      border-radius: 4px;
+    }
+    /* ✅ AI Assistant popup */
+    .ai-popup {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 300px;
+      background: white;
+      border: 2px solid #27ae60;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,128,0,0.2);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .ai-header {
+      background: #27ae60;
+      color: white;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ai-body {
+      padding: 10px;
+      height: 200px;
+      overflow-y: auto;
+      font-size: 14px;
+      color: #333;
+    }
+    .ai-footer {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+    .ai-footer input {
+      flex: 1;
+      border: none;
+      padding: 8px;
+    }
+    .ai-footer button {
+      background: #27ae60;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>Carbon Credits Management</h1>
+    <nav>
+      <a href="/dashboard">Dashboard</a>
+      <a href="/projects">Projects</a>
+      <a href="/reports">Reports</a>
+      <a id="aiBtn">AI Assistant</a>
+      <a href="/logout">Logout</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- ✅ Summary Cards -->
+    <div class="cards">
+      <div class="card"><h2>12</h2><p>Total Projects</p></div>
+      <div class="card"><h2>8</h2><p>Approved</p></div>
+      <div class="card"><h2>3</h2><p>Pending</p></div>
+      <div class="card"><h2>450</h2><p>Credits Consumed</p></div>
+    </div>
+
+    <!-- ✅ Add New Project -->
+    <div class="form-section">
+      <h3>Add New Project</h3>
+      <input type="text" placeholder="Project Name">
+      <input type="text" placeholder="Organization">
+      <input type="text" placeholder="Location">
+      <input type="number" placeholder="Carbon Credits Required">
+      <input type="date" placeholder="Start Date">
+      <input type="date" placeholder="End Date">
+      <button>Add Project</button>
+    </div>
+
+    <!-- ✅ Projects Table -->
+    <div class="table-section">
+      <h3>Projects List</h3>
+      <table>
+        <tr>
+          <th>Project Name</th>
+          <th>Credits Used</th>
+          <th>Status</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+        </tr>
+        <tr>
+          <td>Solar Plant 1</td>
+          <td>200</td>
+          <td>Approved</td>
+          <td>2025-01-01</td>
+          <td>2025-12-31</td>
+        </tr>
+        <tr>
+          <td>Tree Plantation</td>
+          <td>150</td>
+          <td>Pending</td>
+          <td>2025-05-01</td>
+          <td>2026-04-30</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ✅ Activity Log -->
+    <div class="activity-section">
+      <h3>Recent Activity</h3>
+      <ul class="activity-log">
+        <li>Solar Plant 1 project submitted</li>
+        <li>Tree Plantation pending approval</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ✅ AI Assistant Popup -->
+  <div class="ai-popup" id="aiPopup">
+    <div class="ai-header">
+      <span>🤖 AI Assistant</span>
+      <span style="cursor:pointer;" id="closeAi">❌</span>
+    </div>
+    <div class="ai-body" id="aiBody">
+      <p><b>AI:</b> Hello! How can I help with your projects today?</p>
+    </div>
+    <div class="ai-footer">
+      <input type="text" id="aiInput" placeholder="Type your message...">
+      <button id="sendAi">Send</button>
+    </div>
+  </div>
+
+  <script src="/static/api.js"></script>
+  <script>
+    // Check authentication
+    if (!isAuthenticated()) {
+      window.location.href = '/login';
+    }
+
+    let projects = [];
+
+    // Load projects from backend
+    async function loadProjects() {
+      try {
+        const response = await API.getProjects();
+        if (response.success) {
+          projects = response.projects;
+          renderProjectsTable();
+          updateSummaryCards();
+        }
+      } catch (error) {
+        console.error('Error loading projects:', error);
+      }
+    }
+
+    // Render projects table
+    function renderProjectsTable() {
+      const tbody = document.querySelector('.table-section table tbody') || 
+                     document.querySelector('.table-section table').insertRow(-1).parentElement;
+      
+      // Clear existing rows (except header)
+      const table = document.querySelector('.table-section table');
+      while (table.rows.length > 1) {
+        table.deleteRow(1);
+      }
+
+      projects.forEach(p => {
+        const row = table.insertRow(-1);
+        row.innerHTML = `
+          <td>${p.name}</td>
+          <td>${p.credits_required || 0}</td>
+          <td>${p.status || 'pending'}</td>
+          <td>${p.start_date || ''}</td>
+          <td>${p.end_date || ''}</td>
+        `;
+      });
+    }
+
+    // Update summary cards
+    function updateSummaryCards() {
+      const total = projects.length;
+      const approved = projects.filter(p => p.status === 'approved').length;
+      const pending = projects.filter(p => p.status === 'pending').length;
+      const creditsConsumed = projects.reduce((sum, p) => sum + (p.credits_required || 0), 0);
+
+      document.querySelector('.cards .card:nth-child(1) h2').textContent = total;
+      document.querySelector('.cards .card:nth-child(2) h2').textContent = approved;
+      document.querySelector('.cards .card:nth-child(3) h2').textContent = pending;
+      document.querySelector('.cards .card:nth-child(4) h2').textContent = creditsConsumed;
+    }
+
+    // Handle add project form
+    document.querySelector('.form-section button').addEventListener('click', async function() {
+      const inputs = document.querySelectorAll('.form-section input');
+      const projectData = {
+        name: inputs[0].value,
+        organization: inputs[1].value,
+        location: inputs[2].value,
+        credits_required: parseInt(inputs[3].value) || 0,
+        start_date: inputs[4].value,
+        end_date: inputs[5].value
+      };
+
+      if (!projectData.name) {
+        alert('Project name is required');
+        return;
+      }
+
+      try {
+        const response = await API.createProject(projectData);
+        if (response.success) {
+          alert('Project added successfully!');
+          inputs.forEach(i => i.value = '');
+          await loadProjects();
+        }
+      } catch (error) {
+        alert('Error adding project: ' + error.message);
+      }
+    });
+
+    // ✅ Toggle AI Assistant
+    document.getElementById("aiBtn").addEventListener("click", function() {
+      document.getElementById("aiPopup").style.display = "flex";
+    });
+    document.getElementById("closeAi").addEventListener("click", function() {
+      document.getElementById("aiPopup").style.display = "none";
+    });
+
+    // ✅ AI chat with backend
+    document.getElementById("sendAi").addEventListener("click", async function() {
+      let input = document.getElementById("aiInput").value;
+      if(input.trim() !== ""){
+        let aiBody = document.getElementById("aiBody");
+        aiBody.innerHTML += "<p><b>You:</b> " + input + "</p>";
+        
+        try {
+          const response = await API.aiChat(input);
+          if (response.success) {
+            aiBody.innerHTML += "<p><b>AI:</b> " + response.response + "</p>";
+          } else {
+            aiBody.innerHTML += "<p><b>AI:</b> Sorry, I encountered an error.</p>";
+          }
+        } catch (error) {
+          aiBody.innerHTML += "<p><b>AI:</b> This is a demo response for '" + input + "'</p>";
+        }
+        
+        document.getElementById("aiInput").value = "";
+        aiBody.scrollTop = aiBody.scrollHeight;
+      }
+    });
+
+    // Load projects on page load
+    loadProjects();
+  </script>
+
+</body>
+</html>
